@@ -236,7 +236,22 @@ nextStory=function(){originalNextStory();const n=step%4;if(n===0)triggerCinemati
  // Give iframe embeds a clear fallback if their provider blocks playback.
  document.querySelectorAll("#cinema iframe").forEach(frame=>{frame.addEventListener("error",()=>{const note=document.createElement("p");note.className="warning";note.textContent="This video host could not load. Open the original source or try another clip.";frame.insertAdjacentElement("afterend",note)});});
  // Keep the existing language switch and extend it to the new labels and navigation.
- const languageButton=$("#lang");if(languageButton){const oldLanguage=languageButton.onclick;languageButton.onclick=()=>{if(oldLanguage)oldLanguage();document.querySelectorAll("[data-en][data-bn]").forEach(el=>el.textContent=bn?el.dataset.bn:el.dataset.en);};}
+ const languageButton=$("#lang");if(languageButton){
+ const oldLanguage=languageButton.onclick;
+ function applyAwakeningLanguage(){
+  document.querySelectorAll("[data-en][data-bn]").forEach(el=>el.textContent=bn?el.dataset.bn:el.dataset.en);
+  const navLabels=bn?["হোম","দুঃস্বপ্ন","সাউন্ড ল্যাব","হরর সিনেমা","ভৌতিক দৃশ্য","ভয়ের জগৎ","গল্পের আর্কাইভ","সিসিটিভি"]:["Home","Nightmare","Sound Lab","Horror Cinema","Haunted Scenes","Worlds","Archive","CCTV"];
+  document.querySelectorAll("nav button").forEach((b,i)=>{if(i<navLabels.length)b.textContent=navLabels[i]});
+  const labels={enter:bn?"অন্ধকারে প্রবেশ":"ENTER THE DARKNESS",silent:bn?"নিঃশব্দে প্রবেশ":"ENTER SILENTLY",nightmareStart:bn?"দুঃস্বপ্ন শুরু":"▶ START NIGHTMARE",nightmarePause:bn?"থামুন / চালান":"Ⅱ PAUSE",nightmareNext:bn?"পরের দৃশ্য":"NEXT SCENE ↗",worldSound:bn?"এই স্থানের শব্দ শুনুন":"LISTEN TO THIS PLACE",doorGo:bn?"অজানায় প্রবেশ":"ENTER THE UNKNOWN",cctvNight:bn?"নাইট ভিশন":"NIGHT VISION",cctvEvent:bn?"অস্বাভাবিক উপস্থিতি খুঁজুন":"SCAN FOR PRESENCE",cctvStatic:bn?"সিগন্যাল বিঘ্ন":"SIGNAL INTERFERENCE",storyMode:bn?"ইমার্সিভ রিডিং: বন্ধ":"IMMERSIVE READING: OFF",masterMute:bn?"সব মিউট":"MUTE ALL"};
+  Object.entries(labels).forEach(([id,label])=>{const el=document.getElementById(id);if(el)el.textContent=label});
+  document.querySelectorAll("[data-world]").forEach(b=>{const w=b.dataset.world;b.textContent=bn?({forest:"ভুতুড়ে বন",hospital:"পরিত্যক্ত হাসপাতাল",mansion:"অভিশপ্ত প্রাসাদ",bunker:"ভূগর্ভস্থ বাঙ্কার",cemetery:"ভুলে যাওয়া কবরস্থান",lab:"অলৌকিক গবেষণাগার"}[w]):({forest:"HAUNTED FOREST",hospital:"ABANDONED HOSPITAL",mansion:"CURSED MANSION",bunker:"UNDERGROUND BUNKER",cemetery:"FORGOTTEN CEMETERY",lab:"PARANORMAL LAB"}[w])});
+  languageButton.textContent=bn?"English":"বাংলা";
+  document.dispatchEvent(new Event("darkverse-language"));
+  try{localStorage.setItem("darkverse-language",bn?"bn":"en")}catch(e){}
+ }
+ languageButton.onclick=()=>{if(oldLanguage)oldLanguage();applyAwakeningLanguage()};
+ try{if(localStorage.getItem("darkverse-language")==="bn"&&!bn){if(oldLanguage)oldLanguage();applyAwakeningLanguage()}}catch(e){}
+}
 })();
 
 /* Functional multi-track Sound Lab mixer: each selected source owns a real audio element. */
