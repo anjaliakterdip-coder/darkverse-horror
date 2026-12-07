@@ -258,12 +258,13 @@ nextStory=function(){originalNextStory();const n=step%4;if(n===0)triggerCinemati
   row.append(name,slider,toggle);mixer.append(row);
  });
  $("#masterMute")?.addEventListener("click",()=>{
-  muted=!muted;$("#masterMute").textContent=muted?"UNMUTE ALL":"MUTE ALL";$("#masterMute").setAttribute("aria-pressed",String(muted));
-  layerAudio.forEach((a,key)=>a.volume=muted?0:master*(layerGain.get(key)||.5));
-  if(activeSfx)activeSfx.volume=muted?0:master;
-  if(ambientAudio)ambientAudio.volume=muted?0:master*.18;
+  muted=!muted;master=muted?0:Number($("#volume")?.value||.7);$("#masterMute").textContent=muted?"UNMUTE ALL":"MUTE ALL";$("#masterMute").setAttribute("aria-pressed",String(muted));
+  layerAudio.forEach((a,key)=>a.volume=master*(layerGain.get(key)||.5));
+  if(activeSfx)activeSfx.volume=master;
+  if(ambientAudio)ambientAudio.volume=master*.18;
  });
  const masterSlider=$("#volume");masterSlider?.addEventListener("input",()=>{
+  if(!muted)master=Number(masterSlider.value);
   layerAudio.forEach((a,key)=>a.volume=muted?0:master*(layerGain.get(key)||.5));
   if(activeSfx)activeSfx.volume=muted?0:master;
   if(ambientAudio)ambientAudio.volume=muted?0:master*.18;
