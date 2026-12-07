@@ -264,7 +264,7 @@ nextStory=function(){originalNextStory();const n=step%4;if(n===0)triggerCinemati
   if(ambientAudio)ambientAudio.volume=master*.18;
  });
  const masterSlider=$("#volume");masterSlider?.addEventListener("input",()=>{
-  if(!muted)master=Number(masterSlider.value);
+  master=muted?0:Number(masterSlider.value);
   layerAudio.forEach((a,key)=>a.volume=muted?0:master*(layerGain.get(key)||.5));
   if(activeSfx)activeSfx.volume=muted?0:master;
   if(ambientAudio)ambientAudio.volume=muted?0:master*.18;
